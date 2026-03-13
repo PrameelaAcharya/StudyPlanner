@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Study Planner</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root {
+        color-scheme: dark light;
+        --bg: #050816;
+        --card: #0f172a;
+        --accent: #4f46e5;
+        --accent-soft: rgba(79, 70, 229, 0.15);
+        --text: #e5e7eb;
+        --muted: #9ca3af;
+        --border: #1f2937;
+        --radius-lg: 18px;
+        --radius-full: 999px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+          "Segoe UI", sans-serif;
+        background: radial-gradient(circle at top, #1d2671 0, #050816 55%);
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+      .shell {
+        width: 100%;
+        max-width: 960px;
+        background: linear-gradient(135deg, #020617 0, #020617ee 50%, #020617 100%);
+        border-radius: 32px;
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        box-shadow: 0 40px 120px rgba(15, 23, 42, 0.9);
+        overflow: hidden;
+        position: relative;
+      }
+      .shell::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(circle at 10% -10%, rgba(56, 189, 248, 0.24), transparent 55%),
+          radial-gradient(circle at 110% 110%, rgba(167, 139, 250, 0.35), transparent 55%);
+        opacity: 0.6;
+        pointer-events: none;
+        mix-blend-mode: screen;
+      }
+      .shell-inner {
+        position: relative;
+        padding: 24px 24px 26px;
+        display: grid;
+        gap: 20px;
+      }
+      @media (min-width: 840px) {
+        .shell-inner {
+          grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+          padding: 26px 26px 28px;
+          gap: 24px;
+        }
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.5);
+        background: radial-gradient(circle at 0 0, #22c55e22, transparent 55%);
+        color: var(--muted);
+        font-size: 12px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .badge-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: #22c55e;
+        box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.18);
+      }
+      h1 {
+        margin: 18px 0 6px;
+        font-size: clamp(2rem, 3.2vw + 1.2rem, 2.7rem);
+        letter-spacing: -0.035em;
+      }
+      h1 span {
+        background: linear-gradient(120deg, #e5e7eb, #a5b4fc, #f97316);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .subtitle {
+        margin: 0;
+        color: var(--muted);
+        max-width: 32rem;
+        font-size: 0.97rem;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 20px 0 6px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 9px 16px;
+        border-radius: var(--radius-full);
+        border: 1px solid transparent;
+        font-size: 0.9rem;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.16s ease-out;
+        background: transparent;
+        color: var(--muted);
+      }
+      .btn-primary {
+        background: radial-gradient(circle at 0 0, #22d3ee, transparent 70%),
+          linear-gradient(130deg, #4f46e5, #7c3aed, #f97316);
+        color: white;
+        box-shadow: 0 18px 45px rgba(30, 64, 175, 0.7);
+      }
+      .btn-primary:hover {
+        transform: translateY(-1px) translateZ(0);
+        box-shadow: 0 20px 55px rgba(30, 64, 175, 0.9);
+      }
+      .btn-secondary {
+        border-color: rgba(148, 163, 184, 0.7);
+        background: rgba(15, 23, 42, 0.8);
+      }
+      .btn-secondary:hover {
+        border-color: rgba(248, 250, 252, 0.9);
+        background: rgba(15, 23, 42, 0.95);
+        color: #e5e7eb;
+      }
+      .btn-kbd {
+        font-family: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono",
+          "Courier New", monospace;
+        font-size: 0.72rem;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.7);
+        background: rgba(15, 23, 42, 0.7);
+        color: var(--muted);
+      }
+      .hero-footer {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 10px;
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+      .hero-footer span strong {
+        color: #e5e7eb;
+      }
+      .pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 6px;
+      }
+      .pill {
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.5);
+        background: rgba(15, 23, 42, 0.7);
+        font-size: 0.78rem;
+        color: var(--muted);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .pill-dot {
+        width: 4px;
+        height: 4px;
+        border-radius: 999px;
+        background: #38bdf8;
+      }
+      .right {
+        border-radius: 22px;
+        border: 1px solid rgba(148, 163, 184, 0.38);
+        background: radial-gradient(circle at 0 0, rgba(96, 165, 250, 0.2), transparent 55%),
+          radial-gradient(circle at 110% 110%, rgba(251, 146, 60, 0.22), transparent 55%),
+          linear-gradient(145deg, #020617, #020617f2);
+        padding: 16px 14px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .right-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 2px;
+      }
+      .right-title {
+        font-size: 0.86rem;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.13em;
+      }
+      .right-chip {
+        font-size: 0.75rem;
+        padding: 4px 9px;
+        border-radius: 999px;
+        border: 1px solid rgba(94, 234, 212, 0.8);
+        color: #a5f3fc;
+        background: rgba(8, 47, 73, 0.8);
+      }
+      .goal-card {
+        border-radius: var(--radius-lg);
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        background: radial-gradient(circle at 0 0, #22c55e1a, transparent 60%),
+          rgba(15, 23, 42, 0.85);
+        padding: 12px 12px 11px;
+        display: grid;
+        gap: 8px;
+      }
+      .goal-header {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        align-items: center;
+      }
+      .goal-title {
+        font-size: 0.95rem;
+      }
+      .goal-meta {
+        font-size: 0.78rem;
+        color: var(--muted);
+      }
+      .goal-progress {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .progress-track {
+        flex: 1;
+        height: 7px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.95);
+        border: 1px solid rgba(30, 64, 175, 0.7);
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #22c55e, #a3e635);
+        width: 62%;
+      }
+      .progress-label {
+        font-size: 0.72rem;
+        color: var(--muted);
+        min-width: 72px;
+        text-align: right;
+      }
+      .session-list {
+        display: grid;
+        gap: 8px;
+      }
+      .session-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        align-items: center;
+        padding: 7px 9px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(51, 65, 85, 0.9);
+        font-size: 0.8rem;
+      }
+      .session-main {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+      }
+      .session-title {
+        color: #e5e7eb;
+      }
+      .session-meta {
+        color: var(--muted);
+        font-size: 0.75rem;
+      }
+      .session-badge {
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: rgba(22, 163, 74, 0.1);
+        color: #bbf7d0;
+        border: 1px solid rgba(34, 197, 94, 0.7);
+      }
+      .empty-state {
+        margin-top: 6px;
+        padding: 7px 9px;
+        border-radius: 999px;
+        border: 1px dashed rgba(148, 163, 184, 0.7);
+        color: var(--muted);
+        font-size: 0.78rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .empty-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: rgba(249, 115, 22, 0.9);
+      }
+      .footer-note {
+        margin-top: 8px;
+        font-size: 0.72rem;
+        color: rgba(148, 163, 184, 0.8);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <div class="shell-inner">
+        <section>
+          <div class="badge">
+            <span class="badge-dot"></span>
+            Your AI Study Planner
+          </div>
+          <h1>
+            Welcome to <span>Study Planner</span>
+          </h1>
+          <p class="subtitle">
+            You’re running your own Django app. This will become your hub for
+            tracking study goals and deep‑work sessions powered by AI.
+          </p>
+          <div class="actions">
+            <a class="btn btn-primary" href="/admin/">
+              Open Django Admin
+            </a>
+            <button class="btn btn-secondary" type="button">
+              Start a quick session
+            </button>
+          </div>
+          <div class="hero-footer">
+            <span>
+              Connected models:
+              <strong>User · StudyGoal · StudySession</strong>
+            </span>
+            <div class="pill-row">
+              <div class="pill">
+                <span class="pill-dot"></span>
+                Today’s focus: 2h of deliberate practice
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="right" aria-label="Planner preview">
+          <div class="right-header">
+            <div class="right-title">Today Overview</div>
+            <div class="right-chip">Demo preview</div>
+          </div>
+
+          <article class="goal-card">
+            <div class="goal-header">
+              <div>
+                <div class="goal-title">📘 Master Django basics</div>
+                <div class="goal-meta">
+                  Target: <strong>10h</strong> · Due in 7 days
+                </div>
+              </div>
+              <button class="btn-kbd" type="button">
+                ⌘ + N
+              </button>
+            </div>
+            <div class="goal-progress">
+              <div class="progress-track" aria-hidden="true">
+                <div class="progress-fill"></div>
+              </div>
+              <div class="progress-label">
+                6.2 / 10h<br />
+                62% complete
+              </div>
+            </div>
+          </article>
+
+          <div class="session-list" aria-label="Recent sessions">
+            <div class="session-row">
+              <div class="session-main">
+                <span class="session-title">Focused tutorial session</span>
+                <span class="session-meta">Today · 55 min · Deep work</span>
+              </div>
+              <span class="session-badge">+0.9h</span>
+            </div>
+            <div class="session-row">
+              <div class="session-main">
+                <span class="session-title">Model design & planning</span>
+                <span class="session-meta">Yesterday · 80 min · Architecture</span>
+              </div>
+              <span class="session-badge">+1.3h</span>
+            </div>
+          </div>
+
+          <div class="empty-state">
+            <span class="empty-dot"></span>
+            The next step is to connect this UI to real data from your
+            `StudyGoal` and `StudySession` models.
+          </div>
+
+          <p class="footer-note">
+            Tip: update this page in <code>planner/templates/planner/home.html</code>
+            and add real queries in <code>planner/views.py</code> when you’re ready.
+          </p>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
+
